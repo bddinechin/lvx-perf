@@ -136,9 +136,18 @@ commit survive.
   in their OpenMP form, is kept; `cuda/`, `hip/`, `opencl/` and `mcuda-test/`
   are removed (`fbc42ff2`), the working tree going from 180 MB to 6.5 MB.
   `main` keeps them. The history still holds them, so a clone is no smaller.
-- **Input data is not included:** `data/` is empty upstream, and the inputs are
-  a separate download from the Rodinia 3.1 release.
-- **Status:** forked and scoped, not yet ported: no harness or results yet.
+- **Input data is not committed yet.** `data/` is empty upstream, and the
+  inputs are a separate download from the Rodinia 3.1 release, whose host
+  (`lava.cs.virginia.edu`) did not answer on 2026-12-04. The files in use came
+  from two GitHub copies of Rodinia 3.1's `data/`,
+  `msasongko17/rodinia_data` and `jchen706/gpu-rodinia`, which agree where
+  they overlap (one file byte-identical, one differing only in CRLF line
+  endings). `harness/make-inputs.sh` derives the smaller inputs the ISS can
+  run. Whether to fetch the inputs at run time or commit the small ones is
+  still open.
+- **Status:** 15 of the 19 OpenMP benchmarks ported (16 programs: `srad`
+  has two versions); `cfd`, `heartwall`,
+  `leukocyte` and `mummergpu` are not, for the reasons in `README-LVX.md`.
 - **Record:** `lvx-rodinia/README-LVX.md`.
 - **Licence:** upstream's `LICENSE`, the University of Virginia's BSD-style
   terms.
