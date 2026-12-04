@@ -44,9 +44,11 @@ snapshot is immutable, dated, and names every revision behind it.
 | `lvx-tsvc2/` | `lvx-tsvc2` | TSVC_2, the Test Suite for Vectorizing Compilers: 151 loops written to probe what a vectorizer can and cannot do. The **vectorization** instrument — it builds each loop with and without the vectorizer and reports the per-loop ratio, which is the question no other suite here asks. Also the **modulo-scheduling** instrument, carrying the symbolic distances, coupled recurrences and wrap-around scalars PolyBench lacks, plus a compile-only CMS/SMS dependence probe. |
 | `lvx-turbopfor/` | `lvx-turbopfor` | TurboPFor integer compression: bit-packing and delta over packed integers. The **bit-manipulation** shape — shift/mask/add/or — which no other suite reaches. Uniquely, it measures **one source tree through three translation layers**: plain C that GCC auto-vectorizes, SIMDe's 128-bit lowering, and SIMDe's 256-bit lowering onto a 128-bit machine. |
 | `lvx-ssw/` | `lvx-ssw` | Smith-Waterman, **three rows**: striped (Farrar, dominated by a data-dependent early exit), inter-sequence (Rognes/SWIPE, no branch in the inner loop), and the same inter-sequence kernel fetching scores through `_mm_shuffle_epi8` to price the ISA's missing byte gather. Real-world bioinformatics, entirely SIMD integer, over SIMDe's SSE2. The LVX-2 SIMD instrument. |
+| `lvx-kernels/` | `main` | Standalone kernels from autovec-benchmark's `src/microkernels/` — convolution, mandelbrot (plus a masked variant written here), binomial, black-scholes — translated to C. Each is built on two axes, `VEC` (vectorized or not) and `SPEC` (bounds, aliasing and constants known at compile time or withheld), so it measures **what information is worth to the vectorizer**. |
 
-Each is pristine upstream in its first commit, so `git log` in a suite is the
-complete list of what porting required, and each carries its own `GAPS.md` and
+Each keeps upstream's code apart from the LVX changes — in a pristine first
+commit, or on an upstream-tracking branch of a fork — so `git log` in a suite is the complete list of what porting
+required (see [`docs/suite-origins.md`](docs/suite-origins.md) for each one), and each carries its own `GAPS.md` and
 `harness/README.md` for the metrics and the traps.
 
 `lvx-ssw` carries **three benchmarks in one suite**, tracked as separate rows:
@@ -297,15 +299,19 @@ dropped, so the day it starts building shows up in the series.
 ## Layout
 
 ```
-lvx-polybench/          submodule: the suites and their harnesses, where
+lvx-polybench/          submodules: the suites and their harnesses, where
 lvx-mibench/              sweeps are run and results/ is written
+lvx-tsvc2/
+lvx-turbopfor/
 lvx-ssw/
+lvx-kernels/
 sync-from-work.sh       pull, and update the submodules on their branches
 lvx-csw.path            where lvx-csw is on this machine (not committed)
 bin/lvx-csw-path        resolve/check lvx-csw; owns the resolution chain
 bin/lvx-perf-import     snapshot the suites' results/, with provenance
 bin/lvx-perf-trend      one metric per benchmark, across snapshots
 snapshots/<date>/       the data; see snapshots/README.md for the schema
+docs/suite-origins.md   where each suite comes from: fork, import or translation
 LICENSE.TXT             Apache-2.0 WITH LLVM-exception
 ```
 
@@ -326,8 +332,9 @@ same script.
 ## Provenance
 
 Each snapshot's `MANIFEST` records the SHA and `git describe` of two groups —
-the **suites**, which are submodules here (`lvx-mibench`, `lvx-polybench`,
-`lvx-ssw`, plus `lvx-perf` itself), and the **toolchain**, read from `lvx-csw`
+the **suites**, which are submodules here (`lvx-kernels`, `lvx-mibench`,
+`lvx-polybench`, `lvx-ssw`, `lvx-tsvc2`, `lvx-turbopfor`, plus `lvx-perf`
+itself), and the **toolchain**, read from `lvx-csw`
 (`lvx-csw`, `lvx-mds`, `lvx-binutils`, `lvx-gcc/gcc`, `lvx-llvm/llvm-project`,
 `lvx-gem5`, `lvx-newlib`) — plus a `provenance` field:
 
@@ -348,7 +355,7 @@ rather than at measurement. Snapshots imported from here on are `exact`.
 
 ## Scope
 
-Public, while `lvx-csw` and `lvx-mds` are private. All three suites are public
+Public, while `lvx-csw` and `lvx-mds` are private. All six suites are public
 repositories, as are the compiler forks, so nothing here discloses what they do
 not. Keep it that way: this repository is for **benchmark sources, numbers and
 revision identifiers**. Do not add ISA descriptions, generated
@@ -375,6 +382,9 @@ repository does not alter:
 |---|---|
 | `lvx-polybench` | Ohio State University Software Distribution License (permissive, BSD-family) |
 | `lvx-ssw` | MIT |
+| `lvx-tsvc2` | University of Illinois/NCSA-style notice, upstream's `license.txt` |
+| `lvx-turbopfor` | GPL v2 |
+| `lvx-kernels` | BSD-3-Clause: autovec-benchmark's three stacked notices, reproduced in its `LICENSE.txt` |
 | `lvx-mibench` | No single upstream license: a pristine import of the UMich group tarballs, whose constituent programs — jpeg, ispell, blowfish, rijndael — each carry their own terms. Check the individual program before reusing its source. |
 
 Each suite's `harness/` is project-authored and shares its repository's terms;
