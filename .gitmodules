@@ -28,3 +28,8 @@
 	url = git@github.com:bddinechin/lvx-kernels.git
 	branch = main
 	update = merge
+[submodule "lvx-rodinia"]
+	path = lvx-rodinia
+	url = git@github.com:bddinechin/lvx-rodinia.git
+	branch = lvx-rodinia
+	update = merge

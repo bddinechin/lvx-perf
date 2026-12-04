@@ -13,6 +13,7 @@ are separated from it, and what you would do to take a newer upstream.
 | `lvx-ssw` | git fork | `mengyao/complete-striped-smith-waterman-library` | `a66636b` (upstream `master`) | `lvx-ssw` |
 | `lvx-tsvc2` | git fork | `UoB-HPC/TSVC_2` | `911fc63` (upstream `main`) | `lvx-tsvc2` |
 | `lvx-turbopfor` | git fork | `powturbo/TurboPFor-Integer-Compression` | `1f646d9` (upstream `master`) | `lvx-turbopfor` |
+| `lvx-rodinia` | git fork | `ivanradanov/rodinia` | `55ba933c` (upstream `main`) | `lvx-rodinia` |
 | `lvx-kernels` | selective translation | `sergisiso/autovec-benchmark`, `src/microkernels/` | translated from `46e029a`; no upstream history | `main` |
 
 The branch column is the one `.gitmodules` names, and the one
@@ -72,7 +73,7 @@ Commit the new tarball's unpacked tree over the old one as a single commit
 commit), then rebase or re-apply the LVX commits on top. The pristine-import
 commits stay identifiable by their subject line.
 
-## Model 2 — git fork: `lvx-ssw`, `lvx-tsvc2`, `lvx-turbopfor`
+## Model 2 — git fork: `lvx-ssw`, `lvx-tsvc2`, `lvx-turbopfor`, `lvx-rodinia`
 
 Used when upstream is a git repository. The `bddinechin/` repository is a fork
 that carries **upstream's full history**, so authorship and every upstream
@@ -123,6 +124,24 @@ commit survive.
   are fixes for GCC 14+ strictness that upstream would also need.
 - **Record:** `lvx-turbopfor/README-LVX.md`.
 - **Licence:** GPL v2.
+
+### `lvx-rodinia`
+
+- **Upstream:** <https://github.com/ivanradanov/rodinia>, a derivative of the
+  University of Virginia's Rodinia 3.1 that adds per-host make configurations,
+  timing scripts and many more CUDA programs.
+- **Base:** `55ba933c` (2024-07-05, forked 2026-12-04), the tip of upstream
+  `main`. Upstream's other branches (`cgo24`, `hip`, …) are carried in the fork.
+- **Only the C/C++ variants on the LVX branch.** `openmp/`, the 19 benchmarks
+  in their OpenMP form, is kept; `cuda/`, `hip/`, `opencl/` and `mcuda-test/`
+  are removed (`fbc42ff2`), the working tree going from 180 MB to 6.5 MB.
+  `main` keeps them. The history still holds them, so a clone is no smaller.
+- **Input data is not included:** `data/` is empty upstream, and the inputs are
+  a separate download from the Rodinia 3.1 release.
+- **Status:** forked and scoped, not yet ported: no harness or results yet.
+- **Record:** `lvx-rodinia/README-LVX.md`.
+- **Licence:** upstream's `LICENSE`, the University of Virginia's BSD-style
+  terms.
 
 ### Taking a newer upstream
 
