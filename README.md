@@ -340,7 +340,9 @@ itself), and the **toolchain**, read from `lvx-csw`
 
 | Value | Meaning |
 |---|---|
-| `exact` | imported the day the sweep ran, from clean trees — the SHAs describe these numbers |
+| `exact` | imported the day the sweep ran, from clean trees, and every result TSV's own revision stamp agrees with the SHAs recorded — the SHAs describe these numbers |
+| `unverified-stamp` | would have been `exact`, but no result TSV records the revisions it ran against, so the SHAs are unproven; never refused, since every TSV written before `bin/lvx-rev-stamp` is in this state |
+| `stale-toolchain` | a result TSV names revisions other than the recorded ones, so the numbers were not produced by them; refused unless `--allow-stale` |
 | `as-of-import` | back-dated import; the SHAs were read at import time and may postdate the sweep |
 | `unreproducible-dirty-tree` | a source tree had uncommitted changes; treat the numbers as indicative only |
 
