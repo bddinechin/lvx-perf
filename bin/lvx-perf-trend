@@ -54,6 +54,7 @@ KEY_COLUMNS = {
     # would have found the constant `kernel' and collapsed all four rows onto
     # one label.
     "kernels":   ("spec", "vec"),
+    "rodinia":   ("benchmark",),
 }
 # For a suite not listed, fall back to the first single column that exists --
 # enough for any harness that follows the one-row-per-benchmark convention.
@@ -68,6 +69,9 @@ DEFAULT_METRIC = {
     "turbopfor": "cycles_per_int",
     "tsvc2":     "cycles",
     "kernels":   "cycles",
+    # rodinia's whole-program cycles are dominated by parsing input with
+    # newlib's fscanf at the sizes the ISS allows; the kernel is the region.
+    "rodinia":   "region_cycles",
 }
 
 
@@ -76,11 +80,13 @@ def is_correct(value):
 
     'noref' means no reference output was shipped or generated -- the run is
     real but unchecked, so it is kept and flagged rather than silently scored.
+    'ok-ws' (MiBench, Rodinia) is the same output with different whitespace:
+    every value matched, so it is as checked as 'ok'.
     'static' (lvx-ssw) is a build-only row with no cycles at all, and the fp-*
     classes are PolyBench/MiBench floating-point last-place drift, which an
     integer kernel never reports.
     """
-    return value == "ok" or value.startswith("fp-")
+    return value in ("ok", "ok-ws") or value.startswith("fp-")
 
 
 def read_tsv(path, metric, suite):
